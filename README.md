@@ -158,7 +158,7 @@ py4_wang/
 ├── .github/workflows/     ruff and pytest on every push
 ├── render.yaml            Render service settings
 ├── requirements.txt
-├── requirements-dev.txt   ruff, pytest and httpx for checks and tests
+├── requirements-dev.txt   ruff, pytest and httpx2 for checks and tests
 ├── pytest.ini
 ├── ruff.toml
 ├── PRODUCT.md             who the app is for and what it must do
