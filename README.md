@@ -13,7 +13,7 @@
 
 Satisfactory level:
 
-- The project is split into modules: `main.py` (application), `db.py` (SQLite connection), `models.py` (tables), `auth.py` (passwords and sign-in), `crud.py` (queries), `schemas.py` (validation), `routers/` (pages, account pages, JSON API, API docs), `errors.py` (error responses)
+- The project is split into modules: `main.py` (application), `config.py` (settings), `db.py` (SQLite connection), `models.py` (tables), `auth.py` (passwords and sign-in), `crud.py` (queries), `schemas.py` (validation), `seed.py` (demo boards), `templating.py` (Jinja2 setup), `routers/` (pages, account pages, JSON API, API docs), `errors.py` (error responses)
 - Add, edit and delete a task; deleting asks for confirmation
 - Move a task by dragging its note to another lane, with the arrow buttons on the note (keyboard and phones), or to any lane from its page
 - A page for each task with all its fields
@@ -235,7 +235,7 @@ curl -X POST https://py4-wang.onrender.com/api/tasks \
 - **Address:** https://py4-wang.onrender.com (API documentation: https://py4-wang.onrender.com/docs)
 - **Build command:** `pip install -r requirements.txt`
 - **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Settings:** `PYTHON_VERSION=3.13.1` and `SECRET_KEY` (a long random value, set in the Render dashboard under Environment, never in the repository). `SECURE_COOKIES` is on by itself on Render.
+- **Settings:** `PYTHON_VERSION=3.13.1` and `SECRET_KEY` (a long random value: `render.yaml` asks Render to generate it, and it can be replaced in the Render dashboard under Environment; it is never stored in the repository). `SECURE_COOKIES` is on by itself on Render.
 - **Health check:** `/api/health` answers `{"status": "ok", ...}` when the service and its database work. The board count includes user-owned boards only.
 - **Deploys:** every push to `main` deploys again automatically.
 
