@@ -59,12 +59,14 @@
 
   --marker-red: #d63a2f;
   --marker-green: #1f8f4e;
+  --done-ink: #1a7a42;
 
   --primary: #1e1f22;
   --primary-hover: #000000;
   --on-primary: #ffffff;
 
   --danger: #c42d22;
+  --on-danger: #ffffff;
   --danger-line: #efc0bb;
   --danger-wash: #fdf1ef;
   --danger-ring: rgb(196 45 34 / 18%);
@@ -101,20 +103,23 @@
     --tape: #2f5d8c;
     --tape-strip: rgb(74 144 217 / 42%);
     --tape-ink: #eaf3ff;
-    --tape-hover: rgb(255 255 255 / 14%);
+    --tape-hover: rgb(255 255 255 / 10%);
 
     --note-high: #f0b6c0;
     --note-medium: #ece18e;
     --note-low: #b6e2cb;
+    --note-red: #991a14;
 
     --marker-red: #d23b30;
     --marker-green: #1b7d43;
+    --done-ink: #6cc795;
 
     --primary: #ecedea;
     --primary-hover: #ffffff;
     --on-primary: #17191b;
 
     --danger: #ff7a70;
+    --on-danger: #17191b;
     --danger-line: rgb(255 122 112 / 38%);
     --danger-wash: rgb(255 122 112 / 10%);
     --danger-ring: rgb(255 122 112 / 25%);
@@ -195,6 +200,28 @@ h3 {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Off screen until it gets the keyboard focus, then above the top bar */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 650;
+  translate: 0 -200%;
+}
+
+.skip-link:focus {
+  translate: none;
+}
+
+.page:focus {
+  outline: none;
 }
 
 .text-danger {
@@ -2039,7 +2066,7 @@ code {
   padding: 1px 8px;
   border-radius: 99px;
   background: var(--danger);
-  color: #ffffff;
+  color: var(--on-danger);
   font-size: 13px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -2202,13 +2229,13 @@ code {
 }
 
 .due-row__btn--done {
-  border-color: var(--marker-green);
-  color: var(--marker-green);
+  border-color: var(--done-ink);
+  color: var(--done-ink);
 }
 
 .due-row__btn--done:hover {
   background: rgb(31 143 78 / 8%);
-  border-color: var(--marker-green);
+  border-color: var(--done-ink);
 }
 
 .attention__clear {
@@ -2252,7 +2279,7 @@ code {
   padding: 0 11px 0 9px;
   border-radius: 99px;
   background: var(--danger);
-  color: #ffffff;
+  color: var(--on-danger);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;

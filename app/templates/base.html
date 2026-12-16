@@ -15,6 +15,7 @@
   <script src="{{ url('static', path='/js/app.js') }}" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="topbar__inner">
       <a class="brand" href="{{ url('boards') }}">
@@ -105,7 +106,7 @@
     </div>
   </header>
 
-  <main class="page">
+  <main class="page" id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 

@@ -378,6 +378,8 @@ html:not([data-appearance="sticky-notes"]) {
   --focus-ring: color-mix(in srgb, var(--focus) 28%, transparent);
   --highlight: color-mix(in srgb, var(--focus) 25%, var(--panel));
   --marker-green: light-dark(#286447, #90d8ad);
+  --done-ink: var(--marker-green);
+  --on-danger: #ffffff;
   --urgency-fill: light-dark(#a42d38, #983f49);
   --lanes-gap: 22px;
 }
