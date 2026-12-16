@@ -1,8 +1,10 @@
 """Registration, logging in and out, sessions and account settings."""
 
-from sqlalchemy import func, select
+from fastapi.testclient import TestClient
+from sqlalchemy import delete, func, select
 
 from app.db import SessionLocal
+from app.main import app
 from app.models import DEMO_OWNER_USERNAME, Board, Lane, Task, User
 from tests.conftest import PASSWORD, csrf, login, post_form, register
 
@@ -186,3 +188,54 @@ def test_delete_account_removes_everything(alice):
             remaining = select(func.count()).where(model.id.in_(ids))
             assert db.scalar(remaining) == 0
     assert alice.get("/").status_code == 303
+
+
+def test_old_session_does_not_open_a_new_account_with_the_same_id(client):
+    """Ids start again after the free hosting resets the database."""
+    register(client, "alice")
+    old_id = client.get("/api/me").json()["id"]
+    with SessionLocal() as db:
+        db.execute(delete(User).where(User.username == "alice"))
+        db.commit()
+    newcomer = TestClient(app, follow_redirects=False)
+    register(newcomer, "bob")
+    assert newcomer.get("/api/me").json()["id"] == old_id
+    assert client.get("/api/me").status_code == 401
+    assert client.get("/").headers["location"].startswith("/login")
+
+
+def test_changing_the_password_ends_other_sessions(alice):
+    other = TestClient(app, follow_redirects=False)
+    login(other, "alice")
+    assert other.get("/").status_code == 200
+    data = {
+        "current": PASSWORD,
+        "password": "another horse",
+        "confirm": "another horse",
+    }
+    assert post_form(alice, "/account/password", data).status_code == 303
+    assert alice.get("/").status_code == 200
+    assert other.get("/").status_code == 303
+
+
+def test_underscore_in_a_name_is_not_a_wildcard(client):
+    register(client, "abcd")
+    post_form(client, "/logout")
+    assert register(client, "a_cd").status_code == 303
+
+
+def test_login_needs_the_exact_name(client):
+    register(client, "abcd")
+    post_form(client, "/logout")
+    for name in ("abc%", "abc_", "%"):
+        assert login(client, name).status_code == 401
+    assert login(client, " ABCD ").status_code == 303
+
+
+def test_spaces_and_case_do_not_avoid_the_lock(client):
+    register(client, "alice")
+    post_form(client, "/logout")
+    for _ in range(5):
+        login(client, "alice", "wrong password")
+    for name in ("alice ", " Alice"):
+        assert login(client, name).status_code == 429

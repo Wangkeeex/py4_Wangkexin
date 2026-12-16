@@ -47,7 +47,7 @@ Excellent level:
 - A **user** owns boards (one to many, `ON DELETE CASCADE`). Each user sees and changes only their own boards, lanes and tasks: another user's record answers 404 on the pages and in the API, and a task cannot be put into another user's lane (422)
 - The API answers 401 without a signed-in user (see "Authentication" below); `/api/health`, `/api/users` and `/api/token` are open
 - Account page: change the password, make and revoke API tokens, delete the account with all its data
-- `pytest` runs 64 tests on a temporary database (the working `kanban.db` is never opened). They cover CRUD, 404 and 422, unauthenticated access, user isolation, duplicate usernames, startup seeding and independent demo copies.
+- `pytest` runs 69 tests on a temporary database (the working `kanban.db` is never opened). They cover CRUD, 404 and 422, unauthenticated access, user isolation, duplicate usernames, startup seeding and independent demo copies.
 
 Beyond the level:
 
@@ -61,7 +61,7 @@ Beyond the level:
 
 ## Authentication
 
-- **Site:** a signed session cookie (`kanban_session`, Starlette `SessionMiddleware`, signed with `SECRET_KEY`). It holds only the user id and the CSRF token and lasts 14 days. Logging out clears it.
+- **Site:** a signed session cookie (`kanban_session`, Starlette `SessionMiddleware`, signed with `SECRET_KEY`). It holds the user id, a stamp made from the password hash and the CSRF token, and lasts 14 days. Logging out clears it. The stamp ties the session to one account and its password: changing the password ends the sessions on other devices, and an old cookie cannot open a new account after the database is reset.
 - **API, way 1:** the same session. When you are logged in on the site, `/api/...` and the **Execute** buttons in `/docs` work at once.
 - **API, way 2:** a personal token in the header `Authorization: Bearer <token>`. Get one on the account page, or from the API:
 

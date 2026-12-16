@@ -22,6 +22,7 @@ from app.models import DEMO_OWNER_USERNAME, ApiToken, Board, Lane, Task, User
 
 TOKEN_PREFIX = "kb_"
 SESSION_USER = "user_id"
+SESSION_STAMP = "stamp"
 SESSION_CSRF = "csrf"
 
 _password_hash = PasswordHash.recommended()
@@ -56,7 +57,7 @@ def find_user(db: Session, username: str) -> User | None:
     """Usernames are unique without regard to letter case."""
     return db.scalar(
         select(User).where(
-            User.username.ilike(username.strip()),
+            func.lower(User.username) == username.strip().lower(),
             User.username != DEMO_OWNER_USERNAME,
         )
     )
@@ -65,10 +66,21 @@ def find_user(db: Session, username: str) -> User | None:
 # Sessions
 
 
+def _session_stamp(user: User) -> str:
+    """Ties a session to one account and its current password.
+
+    The password hash has a random salt, so the stamp is different for a
+    new account that gets the id of an old one, and after a password
+    change.
+    """
+    return hashlib.sha256(user.password_hash.encode()).hexdigest()
+
+
 def sign_in(request: Request, user: User) -> None:
     """Start a fresh session for the user."""
     request.session.clear()
     request.session[SESSION_USER] = user.id
+    request.session[SESSION_STAMP] = _session_stamp(user)
     request.session[SESSION_CSRF] = secrets.token_urlsafe(32)
 
 
@@ -80,6 +92,8 @@ def session_user(request: Request, db: Session) -> User | None:
     user_id = request.session.get(SESSION_USER)
     user = db.get(User, user_id) if user_id is not None else None
     if user is None or user.username == DEMO_OWNER_USERNAME:
+        return None
+    if request.session.get(SESSION_STAMP) != _session_stamp(user):
         return None
     return user
 
@@ -213,20 +227,25 @@ class LoginLimiter:
         self.seconds = seconds
         self._failures: dict[str, deque[float]] = defaultdict(deque)
 
-    def _recent(self, key: str) -> deque[float]:
-        failures = self._failures[key]
+    @staticmethod
+    def _key(username: str) -> str:
+        """The same name however it is typed, as in find_user."""
+        return username.strip().lower()
+
+    def _recent(self, username: str) -> deque[float]:
+        failures = self._failures[self._key(username)]
         while failures and failures[0] < time.monotonic() - self.seconds:
             failures.popleft()
         return failures
 
     def blocked(self, username: str) -> bool:
-        return len(self._recent(username.lower())) >= self.attempts
+        return len(self._recent(username)) >= self.attempts
 
     def failed(self, username: str) -> None:
-        self._recent(username.lower()).append(time.monotonic())
+        self._recent(username).append(time.monotonic())
 
     def succeeded(self, username: str) -> None:
-        self._failures.pop(username.lower(), None)
+        self._failures.pop(self._key(username), None)
 
     def reset(self) -> None:
         self._failures.clear()

@@ -236,6 +236,8 @@ def change_password(
             request, user, errors=errors, status_code=UNPROCESSABLE
         )
     crud.change_password(db, user, password)
+    # Other sessions end with the old password; this one goes on.
+    sign_in(request, user)
     request.session[_FLASH_NOTICE] = "Your password is changed."
     return _back_to_account(request)
 
